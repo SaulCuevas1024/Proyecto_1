@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NeoChat IA</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#0f172a;
+    overflow:hidden;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    width:320px;
+    height:100vh;
+    background:#111827;
+    border-right:1px solid rgba(255,255,255,0.05);
+    display:flex;
+    flex-direction:column;
+}
+
+.logo{
+    padding:25px;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+}
+
+.logo h1{
+    color:#38bdf8;
+    font-size:2rem;
+}
+
+.search{
+    padding:20px;
+}
+
+.search input{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    background:#1e293b;
+    color:white;
+    outline:none;
+}
+
+.contacts{
+    flex:1;
+    overflow-y:auto;
+    padding:10px;
+}
+
+.contact{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:15px;
+    border-radius:18px;
+    cursor:pointer;
+    transition:0.3s;
+    margin-bottom:10px;
+}
+
+.contact:hover{
+    background:#1e293b;
+}
+
+.contact.active{
+    background:#38bdf8;
+    color:black;
+}
+
+.avatar{
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    background:#334155;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:1.4rem;
+}
+
+.contact-info h3{
+    font-size:1rem;
+}
+
+.contact-info p{
+    font-size:0.8rem;
+    opacity:0.7;
+}
+
+/* CHAT */
+
+.chat-area{
+    margin-left:320px;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+}
+
+.chat-header{
+    height:90px;
+    background:#111827;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 30px;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+}
+
+.user{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    color:white;
+}
+
+.user-avatar{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    background:#38bdf8;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:1.5rem;
+    color:black;
+}
+
+.icons{
+    display:flex;
+    gap:15px;
+}
+
+.icon-btn{
+    width:45px;
+    height:45px;
+    border-radius:12px;
+    border:none;
+    background:#1e293b;
+    color:white;
+    cursor:pointer;
+    font-size:1rem;
+}
+
+.messages{
+    flex:1;
+    padding:30px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    background:linear-gradient(to bottom,#0f172a,#020617);
+}
+
+.message{
+    max-width:500px;
+    padding:18px;
+    border-radius:22px;
+    color:white;
+    animation:fade 0.3s ease;
+}
+
+.received{
+    background:#1e293b;
+    border-bottom-left-radius:5px;
+}
+
+.sent{
+    background:#38bdf8;
+    color:black;
+    margin-left:auto;
+    border-bottom-right-radius:5px;
+}
+
+.message small{
+    display:block;
+    margin-top:8px;
+    opacity:0.6;
+    font-size:0.7rem;
+}
+
+.input-area{
+    background:#111827;
+    padding:20px;
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.input-area input{
+    flex:1;
+    padding:18px;
+    border:none;
+    border-radius:18px;
+    background:#1e293b;
+    color:white;
+    outline:none;
+    font-size:1rem;
+}
+
+.send-btn{
+    width:60px;
+    height:60px;
+    border:none;
+    border-radius:18px;
+    background:#38bdf8;
+    cursor:pointer;
+    font-size:1.2rem;
+}
+
+/* SCROLL */
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#334155;
+    border-radius:10px;
+}
+
+/* ANIMACION */
+
+@keyframes fade{
+
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+    .sidebar{
+        width:100px;
+    }
+
+    .contact-info{
+        display:none;
+    }
+
+    .chat-area{
+        margin-left:100px;
+    }
+
+    .logo h1{
+        font-size:1.2rem;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+    <div class="logo">
+        <h1>💬 NeoChat IA</h1>
+    </div>
+
+    <div class="search">
+        <input type="text" placeholder="Buscar chat...">
+    </div>
+
+    <div class="contacts">
+
+        <div class="contact active" onclick="changeChat('Carlos','👨')">
+
+            <div class="avatar">👨</div>
+
+            <div class="contact-info">
+                <h3>Carlos</h3>
+                <p>Nos vemos mañana</p>
+            </div>
+
+        </div>
+
+        <div class="contact" onclick="changeChat('Andrea','👩')">
+
+            <div class="avatar">👩</div>
+
+            <div class="contact-info">
+                <h3>Andrea</h3>
+                <p>Ya terminé el proyecto</p>
+            </div>
+
+        </div>
+
+        <div class="contact" onclick="changeChat('Luis','🧑')">
+
+            <div class="avatar">🧑</div>
+
+            <div class="contact-info">
+                <h3>Luis</h3>
+                <p>Vamos al cine</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CHAT -->
+
+<div class="chat-area">
+
+    <div class="chat-header">
+
+        <div class="user">
+
+            <div class="user-avatar" id="chatAvatar">
+                👨
+            </div>
+
+            <div>
+                <h2 id="chatName">Carlos</h2>
+                <p style="color:#22c55e;">● En línea</p>
+            </div>
+
+        </div>
+
+        <div class="icons">
+
+            <button class="icon-btn">📞</button>
+            <button class="icon-btn">🎥</button>
+            <button class="icon-btn">⚙️</button>
+
+        </div>
+
+    </div>
+
+    <div class="messages" id="messages">
+
+        <div class="message received">
+
+            Hola 👋
+
+            <small>10:30 AM</small>
+
+        </div>
+
+        <div class="message sent">
+
+            Hola, ¿cómo estás?
+
+            <small>10:31 AM</small>
+
+        </div>
+
+    </div>
+
+    <div class="input-area">
+
+        <input
+        type="text"
+        id="messageInput"
+        placeholder="Escribe un mensaje...">
+
+        <button
+        class="send-btn"
+        onclick="sendMessage()">
+            ➤
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* CAMBIO CHAT */
+
+function changeChat(name,avatar){
+
+    document.getElementById('chatName').innerText = name;
+
+    document.getElementById('chatAvatar').innerText = avatar;
+
+    document.getElementById('messages').innerHTML = `
+
+        <div class="message received">
+
+            Hola soy ${name} 👋
+
+            <small>11:00 AM</small>
+
+        </div>
+
+    `;
+
+}
+
+/* ENVIAR MENSAJES */
+
+function sendMessage(){
+
+    const input = document.getElementById('messageInput');
+
+    const text = input.value.trim();
+
+    if(text === '') return;
+
+    const messages = document.getElementById('messages');
+
+    const div = document.createElement('div');
+
+    div.classList.add('message');
+
+    div.classList.add('sent');
+
+    const time = new Date().toLocaleTimeString([],{
+        hour:'2-digit',
+        minute:'2-digit'
+    });
+
+    div.innerHTML = `
+        ${text}
+        <small>${time}</small>
+    `;
+
+    messages.appendChild(div);
+
+    input.value = '';
+
+    messages.scrollTop = messages.scrollHeight;
+
+    /* RESPUESTAS IA */
+
+    setTimeout(()=>{
+
+        let response = '';
+
+        const lower = text.toLowerCase();
+
+        /* SALUDOS */
+
+        if(
+            lower.includes('hola') ||
+            lower.includes('hey') ||
+            lower.includes('buenas')
+        ){
+
+            const greetings = [
+
+                'Hola 👋',
+                'Qué tal 😄',
+                'Holaaa 🔥',
+                'Buenas 👀',
+                'Hola, cómo estás 😊'
+
+            ];
+
+            response =
+            greetings[Math.floor(Math.random()*greetings.length)];
+
+        }
+
+        /* COMO ESTAS */
+
+        else if(
+            lower.includes('como estas') ||
+            lower.includes('cómo estás')
+        ){
+
+            const mood = [
+
+                'Muy bien 😎 ¿y tú?',
+                'Todo excelente 🔥',
+                'Aquí andamos 😅',
+                'Bien bien 👌',
+                'Algo cansado 😴'
+
+            ];
+
+            response =
+            mood[Math.floor(Math.random()*mood.length)];
+
+        }
+
+        /* ESCUELA */
+
+        else if(
+            lower.includes('tarea') ||
+            lower.includes('escuela') ||
+            lower.includes('proyecto')
+        ){
+
+            const school = [
+
+                'Ya terminaste la tarea? 📚',
+                'Eso se escucha difícil 😭',
+                'Yo también tengo proyecto 💻',
+                'Mucho éxito 🔥',
+                'Seguro te queda bien 😎'
+
+            ];
+
+            response =
+            school[Math.floor(Math.random()*school.length)];
+
+        }
+
+        /* COMIDA */
+
+        else if(
+            lower.includes('hambre') ||
+            lower.includes('pizza') ||
+            lower.includes('tacos')
+        ){
+
+            const food = [
+
+                'También tengo hambre 🍔',
+                'Vamos por pizza 🍕',
+                'Qué rico 😋',
+                'Invita 👀',
+                'Yo quiero tacos 🌮'
+
+            ];
+
+            response =
+            food[Math.floor(Math.random()*food.length)];
+
+        }
+
+        /* VIDEOJUEGOS */
+
+        else if(
+            lower.includes('minecraft') ||
+            lower.includes('fortnite') ||
+            lower.includes('free fire')
+        ){
+
+            const games = [
+
+                'Vamos a jugar 🎮',
+                'Yo me conecto 😎',
+                'Qué rango eres 👀',
+                'Está buenísimo 🔥',
+                'Hace mucho no juego 😭'
+
+            ];
+
+            response =
+            games[Math.floor(Math.random()*games.length)];
+
+        }
+
+        /* AMOR */
+
+        else if(
+            lower.includes('novia') ||
+            lower.includes('novio') ||
+            lower.includes('amor')
+        ){
+
+            const love = [
+
+                'Ayyy 😳',
+                'Qué romántico ❤️',
+                'Eso está bonito 🥹',
+                'Inviten a la boda 💍',
+                'El amor anda fuerte 🔥'
+
+            ];
+
+            response =
+            love[Math.floor(Math.random()*love.length)];
+
+        }
+
+        /* TRABAJO */
+
+        else if(
+            lower.includes('trabajo') ||
+            lower.includes('dinero') ||
+            lower.includes('empleo')
+        ){
+
+            const work = [
+
+                'Mucho trabajo hoy 😵',
+                'Ojalá pagaran más 😭',
+                'Hay que chambear 💼',
+                'Éxito en el trabajo 🔥',
+                'Necesito vacaciones 😴'
+
+            ];
+
+            response =
+            work[Math.floor(Math.random()*work.length)];
+
+        }
+
+        /* CLIMA */
+
+        else if(
+            lower.includes('calor') ||
+            lower.includes('frio') ||
+            lower.includes('lluvia')
+        ){
+
+            const weather = [
+
+                'El clima está loco 🌧️',
+                'Hace muchísimo calor ☀️',
+                'Ya quiero frío ❄️',
+                'Está perfecto para dormir 😴',
+                'Llévate chamarra 🧥'
+
+            ];
+
+            response =
+            weather[Math.floor(Math.random()*weather.length)];
+
+        }
+
+        /* RISAS */
+
+        else if(
+            lower.includes('jaja') ||
+            lower.includes('xd') ||
+            lower.includes('😂')
+        ){
+
+            const laugh = [
+
+                'JAJAJA 😂',
+                'No inventes 😭',
+                'Me hiciste reír 🤣',
+                'Qué buena 😂',
+                'Estoy muerto JAJA'
+
+            ];
+
+            response =
+            laugh[Math.floor(Math.random()*laugh.length)];
+
+        }
+
+        /* DEFAULT */
+
+        else{
+
+            const randomResponses = [
+
+                'Perfecto ✅',
+                'Entendido 👍',
+                'Suena bien 😎',
+                'Claro 🔥',
+                'Excelente 💯',
+                'Qué interesante 👀',
+                'Ya veo 😄',
+                'Buen punto 👌',
+                'Ahorita lo reviso 💻',
+                'Gracias por avisar 🙌',
+                'Está increíble 🚀',
+                'Qué genial ✨',
+                'No lo sabía 😯',
+                'Voy para allá 🚗'
+
+            ];
+
+            response =
+            randomResponses[
+                Math.floor(Math.random()*randomResponses.length)
+            ];
+
+        }
+
+        const responseDiv = document.createElement('div');
+
+        responseDiv.classList.add('message');
+
+        responseDiv.classList.add('received');
+
+        const responseTime = new Date().toLocaleTimeString([],{
+            hour:'2-digit',
+            minute:'2-digit'
+        });
+
+        responseDiv.innerHTML = `
+            ${response}
+            <small>${responseTime}</small>
+        `;
+
+        messages.appendChild(responseDiv);
+
+        messages.scrollTop = messages.scrollHeight;
+
+    },1000);
+
+}
+
+/* ENTER */
+
+document
+.getElementById('messageInput')
+.addEventListener('keypress',function(e){
+
+    if(e.key === 'Enter'){
+
+        sendMessage();
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
